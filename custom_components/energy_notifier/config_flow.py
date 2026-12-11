@@ -30,6 +30,7 @@ from .const import (
     CONF_HYSTERESIS,
     CONF_MIN_INTERVAL,
     CONF_NOTIFY,
+    CONF_PRODUCTION_THRESHOLDS,
     CONF_SENSOR,
     CONF_THRESHOLDS,
     DEFAULT_DELTA,
@@ -72,7 +73,8 @@ def _settings_schema(hass: HomeAssistant) -> dict:
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
-        vol.Required(CONF_THRESHOLDS): TextSelector(),
+        vol.Optional(CONF_THRESHOLDS): TextSelector(),
+        vol.Optional(CONF_PRODUCTION_THRESHOLDS): TextSelector(),
         vol.Required(CONF_DELTA): _watts(10000),
         vol.Required(CONF_HYSTERESIS): _watts(10000),
         vol.Required(CONF_MIN_INTERVAL): NumberSelector(
@@ -87,12 +89,20 @@ def _settings_schema(hass: HomeAssistant) -> dict:
 def _validate(user_input: dict[str, Any]) -> dict[str, str]:
     """Validate and normalise the input in place; return form errors."""
     errors: dict[str, str] = {}
-    try:
-        user_input[CONF_THRESHOLDS] = format_thresholds(
-            parse_thresholds(user_input[CONF_THRESHOLDS])
-        )
-    except (ValueError, TypeError):
-        errors[CONF_THRESHOLDS] = "invalid_thresholds"
+    for key in (CONF_THRESHOLDS, CONF_PRODUCTION_THRESHOLDS):
+        try:
+            thresholds = parse_thresholds(user_input.get(key))
+        except (ValueError, TypeError):
+            errors[key] = "invalid_thresholds"
+            continue
+        if thresholds:
+            user_input[key] = format_thresholds(thresholds)
+        else:
+            user_input.pop(key, None)
+    if not errors and not (
+        user_input.get(CONF_THRESHOLDS) or user_input.get(CONF_PRODUCTION_THRESHOLDS)
+    ):
+        errors["base"] = "no_thresholds"
     if not user_input.get(CONF_NOTIFY):
         errors[CONF_NOTIFY] = "no_notify"
     return errors
@@ -157,7 +167,12 @@ class EnergyNotifierOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                schema, user_input or {**DEFAULTS, **self.config_entry.options}
+                schema,
+                user_input
+                or {
+                    **{k: v for k, v in DEFAULTS.items() if k != CONF_THRESHOLDS},
+                    **self.config_entry.options,
+                },
             ),
             errors=errors,
         )

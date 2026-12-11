@@ -3,12 +3,13 @@
     "step": {
       "user": {
         "title": "New power notifier",
-        "description": "Get a phone notification when average power goes above your thresholds. The notification updates in place instead of piling up.",
+        "description": "Get a phone notification when average power goes above your consumption thresholds, or below your negative production thresholds. Each notification updates in place instead of piling up.",
         "data": {
           "name": "Name",
           "sensor": "Average power sensor",
           "notify": "Notification services",
-          "thresholds": "Thresholds (W)",
+          "thresholds": "Consumption thresholds (W)",
+          "production_thresholds": "Production thresholds (W)",
           "delta": "Minimum change (W)",
           "hysteresis": "Hysteresis (W)",
           "min_interval": "Minimum interval between updates (s)"
@@ -17,7 +18,8 @@
           "name": "A name for this notifier, e.g. House.",
           "sensor": "The sensor with the average consumption, e.g. a Statistics helper.",
           "notify": "One or more notify services, e.g. notify.mobile_app_my_phone.",
-          "thresholds": "One or more values separated by commas, e.g. 3000, 4500. Crossing a higher threshold notifies again with sound.",
+          "thresholds": "Optional. One or more values separated by commas, e.g. 3000, 4500. Crossing a higher threshold notifies again with sound. Leave empty to turn it off.",
+          "production_thresholds": "Optional. One or more values separated by commas, e.g. 1800 or 1800, 3000. You get a notification when the sensor goes below the negative value (e.g. -1800 W, exporting to the grid). Leave empty to turn it off.",
           "delta": "The notification is updated only when the value changes by at least this amount.",
           "hysteresis": "An active threshold turns off only when usage drops below threshold minus this value, so the notification doesn't flicker.",
           "min_interval": "Minimum time between two silent updates."
@@ -25,8 +27,9 @@
       }
     },
     "error": {
-      "invalid_thresholds": "Enter one or more positive numbers separated by commas, e.g. 3000, 4500.",
-      "no_notify": "Choose at least one notification service."
+      "invalid_thresholds": "Enter one or more non-zero numbers separated by commas, e.g. 3000, 4500.",
+      "no_notify": "Choose at least one notification service.",
+      "no_thresholds": "Set at least one consumption or production threshold."
     },
     "abort": {
       "already_configured": "This sensor already has a notifier."
@@ -36,17 +39,19 @@
     "step": {
       "init": {
         "title": "Power notifier settings",
-        "description": "Change thresholds, hysteresis and how often the notification updates.",
+        "description": "Change thresholds, hysteresis and how often the notifications update.",
         "data": {
           "notify": "Notification services",
-          "thresholds": "Thresholds (W)",
+          "thresholds": "Consumption thresholds (W)",
+          "production_thresholds": "Production thresholds (W)",
           "delta": "Minimum change (W)",
           "hysteresis": "Hysteresis (W)",
           "min_interval": "Minimum interval between updates (s)"
         },
         "data_description": {
           "notify": "One or more notify services, e.g. notify.mobile_app_my_phone.",
-          "thresholds": "One or more values separated by commas, e.g. 3000, 4500. Crossing a higher threshold notifies again with sound.",
+          "thresholds": "Optional. One or more values separated by commas, e.g. 3000, 4500. Crossing a higher threshold notifies again with sound. Leave empty to turn it off.",
+          "production_thresholds": "Optional. One or more values separated by commas, e.g. 1800 or 1800, 3000. You get a notification when the sensor goes below the negative value (e.g. -1800 W, exporting to the grid). Leave empty to turn it off.",
           "delta": "The notification is updated only when the value changes by at least this amount.",
           "hysteresis": "An active threshold turns off only when usage drops below threshold minus this value, so the notification doesn't flicker.",
           "min_interval": "Minimum time between two silent updates."
@@ -54,12 +59,19 @@
       }
     },
     "error": {
-      "invalid_thresholds": "Enter one or more positive numbers separated by commas, e.g. 3000, 4500.",
-      "no_notify": "Choose at least one notification service."
+      "invalid_thresholds": "Enter one or more non-zero numbers separated by commas, e.g. 3000, 4500.",
+      "no_notify": "Choose at least one notification service.",
+      "no_thresholds": "Set at least one consumption or production threshold."
     }
   },
   "notification": {
-    "title": "⚡ High power usage (above {threshold} W)",
-    "message": "Current average: {value} W · updated {time}"
+    "consumption": {
+      "title": "⚡ High power usage (above {threshold} W)",
+      "message": "Current average: {value} W · updated {time}"
+    },
+    "production": {
+      "title": "☀️ High production (above {threshold} W)",
+      "message": "Current average: {value} W exported · updated {time}"
+    }
   }
 }

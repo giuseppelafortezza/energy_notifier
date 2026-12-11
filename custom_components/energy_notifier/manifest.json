@@ -1,12 +1,14 @@
 {
   "domain": "energy_notifier",
   "name": "Energy Notifier",
-  "codeowners": ["@giuseppelafortezza"],
+  "codeowners": [
+    "@giuseppelafortezza"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/giuseppelafortezza/energy_notifier",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/giuseppelafortezza/energy_notifier/issues",
   "requirements": [],
-  "version": "2.0.0"
+  "version": "3.0.0"
 }
