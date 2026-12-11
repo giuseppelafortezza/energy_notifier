@@ -1,4 +1,6 @@
-# ⚡ Energy Notifier
+<p align="center"><img src="custom_components/energy_notifier/brand/icon@2x.png" alt="Energy Notifier" width="128"></p>
+
+# Energy Notifier
 
 **[English](#english) · [Italiano](#italiano)**
 
@@ -94,6 +96,7 @@ Use either the UI or YAML for a given sensor, not both, or you will get every no
 - **Android:** updates use `alert_once`, so they don't ring or vibrate.
 - **iOS:** updates are sent with interruption level `passive`.
 - **Battery:** notifications travel over the phone's push channel and are only sent while usage is above a threshold and actually changing, so the impact is negligible.
+- **Icon:** the integration ships its own icon in `brand/`, shown by Home Assistant 2026.3 or later.
 - **Restarts:** the state is not kept across Home Assistant restarts. If usage is high at that moment, you get one new notification with sound.
 
 ---
@@ -188,4 +191,5 @@ Per ogni sensore usa l'interfaccia oppure lo YAML, non entrambi, altrimenti rice
 - **Android:** gli aggiornamenti usano `alert_once`, quindi non suonano né vibrano.
 - **iOS:** gli aggiornamenti vengono inviati con livello di interruzione `passive`.
 - **Batteria:** le notifiche passano dal canale push del telefono e vengono inviate solo mentre il consumo è sopra soglia e cambia davvero, quindi l'impatto è trascurabile.
+- **Icona:** l'integrazione include la propria icona nella cartella `brand/`, visibile da Home Assistant 2026.3 in poi.
 - **Riavvii:** lo stato non viene conservato al riavvio di Home Assistant. Se in quel momento il consumo è alto, riceverai una nuova notifica con suono.
