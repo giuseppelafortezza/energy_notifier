@@ -37,6 +37,10 @@ Thresholds `3000, 4500`, minimum change 100 W, hysteresis 100 W:
 
 ### Installation
 
+**With HACS:** HACS → ⋮ → Custom repositories → add `https://github.com/giuseppelafortezza/energy_notifier` with type *Integration*. Then search for **Energy Notifier**, download it and restart Home Assistant.
+
+**Manually:**
+
 1. Copy the `custom_components/energy_notifier` folder into your Home Assistant `/config/custom_components/` folder.
 2. Restart Home Assistant.
 
@@ -114,6 +118,10 @@ Soglie `3000, 4500`, variazione minima 100 W, isteresi 100 W:
 - Un sensore con il consumo **medio** in W. L'aiutante **Statistiche** è adatto allo scopo: Impostazioni → Dispositivi e servizi → Aiutanti → Crea aiutante → Statistiche, con caratteristica *Media a gradini* (`average_step`) e un'età massima, ad esempio 15 minuti.
 
 ### Installazione
+
+**Con HACS:** HACS → ⋮ → Repository personalizzati → aggiungi `https://github.com/giuseppelafortezza/energy_notifier` con tipo *Integrazione*. Poi cerca **Energy Notifier**, scaricala e riavvia Home Assistant.
+
+**Manualmente:**
 
 1. Copia la cartella `custom_components/energy_notifier` nella cartella `/config/custom_components/` di Home Assistant.
 2. Riavvia Home Assistant.

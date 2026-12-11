@@ -1,11 +1,12 @@
 {
   "domain": "energy_notifier",
   "name": "Energy Notifier",
-  "version": "2.0.0",
-  "documentation": "https://www.home-assistant.io/integrations/notify/",
-  "codeowners": [],
+  "codeowners": ["@giuseppelafortezza"],
+  "config_flow": true,
   "dependencies": [],
-  "requirements": [],
+  "documentation": "https://github.com/giuseppelafortezza/energy_notifier",
   "iot_class": "calculated",
-  "config_flow": true
+  "issue_tracker": "https://github.com/giuseppelafortezza/energy_notifier/issues",
+  "requirements": [],
+  "version": "2.0.0"
 }
