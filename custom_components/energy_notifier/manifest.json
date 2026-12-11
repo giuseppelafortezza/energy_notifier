@@ -1,0 +1,11 @@
+{
+  "domain": "energy_notifier",
+  "name": "Energy Notifier",
+  "version": "2.0.0",
+  "documentation": "https://www.home-assistant.io/integrations/notify/",
+  "codeowners": [],
+  "dependencies": [],
+  "requirements": [],
+  "iot_class": "calculated",
+  "config_flow": true
+}

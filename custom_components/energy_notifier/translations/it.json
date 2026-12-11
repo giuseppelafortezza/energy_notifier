@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuovo notificatore di consumo",
+        "description": "Ricevi una notifica sul telefono quando il consumo medio supera le soglie. La notifica si aggiorna invece di accumularsi.",
+        "data": {
+          "name": "Nome",
+          "sensor": "Sensore di consumo medio",
+          "notify": "Servizi di notifica",
+          "thresholds": "Soglie (W)",
+          "delta": "Variazione minima (W)",
+          "hysteresis": "Isteresi (W)",
+          "min_interval": "Intervallo minimo tra aggiornamenti (s)"
+        },
+        "data_description": {
+          "name": "Un nome per questo notificatore, ad esempio Casa.",
+          "sensor": "Il sensore con il consumo medio, ad esempio un aiutante Statistiche.",
+          "notify": "Uno o più servizi di notifica, ad esempio notify.mobile_app_mio_telefono.",
+          "thresholds": "Uno o più valori separati da virgola, ad esempio 3000, 4500. Superando una soglia più alta arriva di nuovo una notifica con suono.",
+          "delta": "La notifica si aggiorna solo quando il valore cambia almeno di questa quantità.",
+          "hysteresis": "Una soglia attiva si spegne solo quando il consumo scende sotto la soglia meno questo valore, così la notifica non va e viene di continuo.",
+          "min_interval": "Tempo minimo tra due aggiornamenti silenziosi."
+        }
+      }
+    },
+    "error": {
+      "invalid_thresholds": "Inserisci uno o più numeri positivi separati da virgola, ad esempio 3000, 4500.",
+      "no_notify": "Scegli almeno un servizio di notifica."
+    },
+    "abort": {
+      "already_configured": "Questo sensore ha già un notificatore."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni notificatore di consumo",
+        "description": "Modifica soglie, isteresi e la frequenza di aggiornamento della notifica.",
+        "data": {
+          "notify": "Servizi di notifica",
+          "thresholds": "Soglie (W)",
+          "delta": "Variazione minima (W)",
+          "hysteresis": "Isteresi (W)",
+          "min_interval": "Intervallo minimo tra aggiornamenti (s)"
+        },
+        "data_description": {
+          "notify": "Uno o più servizi di notifica, ad esempio notify.mobile_app_mio_telefono.",
+          "thresholds": "Uno o più valori separati da virgola, ad esempio 3000, 4500. Superando una soglia più alta arriva di nuovo una notifica con suono.",
+          "delta": "La notifica si aggiorna solo quando il valore cambia almeno di questa quantità.",
+          "hysteresis": "Una soglia attiva si spegne solo quando il consumo scende sotto la soglia meno questo valore, così la notifica non va e viene di continuo.",
+          "min_interval": "Tempo minimo tra due aggiornamenti silenziosi."
+        }
+      }
+    },
+    "error": {
+      "invalid_thresholds": "Inserisci uno o più numeri positivi separati da virgola, ad esempio 3000, 4500.",
+      "no_notify": "Scegli almeno un servizio di notifica."
+    }
+  },
+  "notification": {
+    "title": "⚡ Consumo elevato (oltre {threshold} W)",
+    "message": "Media attuale: {value} W · agg. {time}"
+  }
+}
