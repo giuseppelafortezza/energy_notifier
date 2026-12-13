@@ -44,7 +44,7 @@ With production threshold `1800` on the same sensor:
 
 - Home Assistant 2025.8 or later (tested on 2026.2).
 - The Home Assistant **Companion app** on Android or iOS (`notify.mobile_app_…` services).
-- A sensor with the **average** power, in W. For production notifications, the sensor must go negative when you export to the grid (e.g. a grid meter sensor). The **Statistics** helper works well for this: Settings → Devices & services → Helpers → Create helper → Statistics, with characteristic *Average step* (`average_step`) and a max age such as 15 minutes.
+- A sensor with the **average** power. Any power unit works (W, kW, MW…): values are converted to W automatically, so thresholds are always in W. For production notifications, the sensor must go negative when you export to the grid (e.g. a grid meter sensor). The **Statistics** helper works well for this: Settings → Devices & services → Helpers → Create helper → Statistics, with characteristic *Average step* (`average_step`) and a max age such as 15 minutes.
 
 ### Installation
 
@@ -139,7 +139,7 @@ Con soglia di produzione `1800` sullo stesso sensore:
 
 - Home Assistant 2025.8 o successivo (provato sulla 2026.2).
 - L'**app Companion** di Home Assistant su Android o iOS (servizi `notify.mobile_app_…`).
-- Un sensore con il consumo **medio** in W. Per le notifiche di produzione il sensore deve diventare negativo quando immetti in rete (ad esempio il sensore del contatore di scambio). L'aiutante **Statistiche** è adatto allo scopo: Impostazioni → Dispositivi e servizi → Aiutanti → Crea aiutante → Statistiche, con caratteristica *Media a gradini* (`average_step`) e un'età massima, ad esempio 15 minuti.
+- Un sensore con il consumo **medio**. Va bene qualsiasi unità di potenza (W, kW, MW…): i valori vengono convertiti in W automaticamente, quindi le soglie sono sempre in W. Per le notifiche di produzione il sensore deve diventare negativo quando immetti in rete (ad esempio il sensore del contatore di scambio). L'aiutante **Statistiche** è adatto allo scopo: Impostazioni → Dispositivi e servizi → Aiutanti → Crea aiutante → Statistiche, con caratteristica *Media a gradini* (`average_step`) e un'età massima, ad esempio 15 minuti.
 
 ### Installazione
 

@@ -18,13 +18,16 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfPower
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import PowerConverter
 
 from .const import (
     CONF_DELTA,
@@ -136,6 +139,7 @@ class EnergyNotifier:
         self._min_interval = (
             interval if isinstance(interval, timedelta) else timedelta(seconds=interval)
         )
+        self._bad_units: set[str] = set()
         tag = conf.get(CONF_TAG) or f"energy_{self._sensor.split('.', 1)[1]}"
 
         self._trackers: list[_Tracker] = []
@@ -158,9 +162,36 @@ class EnergyNotifier:
     @callback
     def async_start(self) -> Callable[[], None]:
         """Start listening; returns the function that stops listening."""
+        _LOGGER.info(
+            "Watching %s -> %s | %s | delta=%s hysteresis=%s min_interval=%s",
+            self._sensor,
+            ", ".join(self._notify),
+            "; ".join(f"{t.kind}: {t.thresholds} (tag {t.tag})" for t in self._trackers),
+            self._delta,
+            self._hysteresis,
+            self._min_interval,
+        )
+        async_at_started(self.hass, self._async_check_setup)
         return async_track_state_change_event(
             self.hass, [self._sensor], self._async_changed
         )
+
+    @callback
+    def _async_check_setup(self, _hass: HomeAssistant) -> None:
+        """Once Home Assistant has started, warn about a wrong sensor or service."""
+        state = self.hass.states.get(self._sensor)
+        if state is None:
+            _LOGGER.warning("Sensor %s does not exist", self._sensor)
+        else:
+            _LOGGER.info(
+                "Sensor %s is now %s %s",
+                self._sensor, state.state, state.attributes.get("unit_of_measurement", ""),
+            )
+        missing = [
+            s for s in self._notify if not self.hass.services.has_service(*s.split(".", 1))
+        ]
+        if missing:
+            _LOGGER.warning("Notify service(s) not found: %s", ", ".join(missing))
 
     def _level_for(self, tracker: _Tracker, magnitude: float) -> int:
         """Reached level; active thresholds turn off only below threshold - hysteresis."""
@@ -175,11 +206,28 @@ class EnergyNotifier:
     def _async_changed(self, event: Event[EventStateChangedData]) -> None:
         new_state = event.data["new_state"]
         if new_state is None or new_state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+            _LOGGER.debug("%s is unavailable/unknown, skipped", self._sensor)
             return
         try:
             value = float(new_state.state)
         except ValueError:
+            _LOGGER.debug("%s has a non-numeric state %r, skipped", self._sensor, new_state.state)
             return
+        unit = new_state.attributes.get("unit_of_measurement")
+        if unit and unit != UnitOfPower.WATT:
+            try:
+                watts = PowerConverter.convert(value, unit, UnitOfPower.WATT)
+            except HomeAssistantError:
+                if unit not in self._bad_units:
+                    self._bad_units.add(unit)
+                    _LOGGER.warning(
+                        "%s is in %s, which is not a power unit: skipped "
+                        "(use a power sensor in W, kW or MW)",
+                        self._sensor, unit,
+                    )
+                return
+            _LOGGER.debug("%s: %s %s = %s W", self._sensor, value, unit, watts)
+            value = watts
         now = dt_util.utcnow()
         for tracker in self._trackers:
             self._process(tracker, value, now)
@@ -188,6 +236,11 @@ class EnergyNotifier:
     def _process(self, tracker: _Tracker, value: float, now: datetime) -> None:
         magnitude = tracker.magnitude(value)
         level = self._level_for(tracker, magnitude)
+        _LOGGER.debug(
+            "%s [%s] value=%s magnitude=%s level %s -> %s (last sent %s)",
+            self._sensor, tracker.kind, value, magnitude, tracker.level, level,
+            tracker.last_value,
+        )
 
         # Back within range: clear the notification
         if level == 0:
@@ -208,8 +261,16 @@ class EnergyNotifier:
         ):
             loud = False  # silent update
         else:
+            _LOGGER.debug(
+                "%s [%s] no notification (change < %s W or within min_interval)",
+                self._sensor, tracker.kind, self._delta,
+            )
             return
 
+        _LOGGER.debug(
+            "%s [%s] sending %s notification", self._sensor, tracker.kind,
+            "loud" if loud else "silent",
+        )
         tracker.level = level
         tracker.last_value = magnitude
         tracker.last_sent = now
@@ -234,6 +295,7 @@ class EnergyNotifier:
             domain, service = svc.split(".", 1)
             try:
                 await self.hass.services.async_call(domain, service, data)
+                _LOGGER.debug("Sent via %s: %s", svc, data)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Failed to send notification via %s", svc)
 
